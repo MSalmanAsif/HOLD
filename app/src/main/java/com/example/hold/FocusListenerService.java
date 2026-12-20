@@ -7,10 +7,15 @@ import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class FocusListenerService extends NotificationListenerService {
 
     public static final String PREFS_NAME = "hold_prefs";
     public static final String KEY_HOLD_ACTIVE = "hold_active";
+    public static final String KEY_HOLD_END_TIME = "hold_end_time";
+    public static final String KEY_WHITELIST = "vip_whitelist";
 
     private CapsuleDbHelper db;
 
@@ -25,12 +30,14 @@ public class FocusListenerService extends NotificationListenerService {
         if (sbn == null || sbn.isOngoing()) return;
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        boolean isHolding = prefs.getBoolean(KEY_HOLD_ACTIVE, false);
-        if (!isHolding) return;
+        if (!prefs.getBoolean(KEY_HOLD_ACTIVE, false)) return;
 
-        // Ignore our own app notifications
         String pkg = sbn.getPackageName();
         if (pkg.equals(getPackageName())) return;
+
+        // Check VIP Whitelist
+        Set<String> whitelist = prefs.getStringSet(KEY_WHITELIST, new HashSet<>());
+        if (whitelist.contains(pkg)) return;
 
         Notification notification = sbn.getNotification();
         if (notification == null || notification.extras == null) return;
@@ -45,9 +52,7 @@ public class FocusListenerService extends NotificationListenerService {
 
         String appName = resolveAppName(pkg);
 
-        db.insertItem(appName, title, body, sbn.getPostTime());
-
-        // Suppress from status bar shade
+        db.insertItem(pkg, appName, title, body, sbn.getPostTime());
         cancelNotification(sbn.getKey());
     }
 

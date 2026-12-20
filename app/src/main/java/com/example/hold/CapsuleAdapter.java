@@ -1,10 +1,12 @@
 package com.example.hold;
 
-
+import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,6 +40,16 @@ public class CapsuleAdapter extends RecyclerView.Adapter<CapsuleAdapter.VH> {
         h.tvTitle.setText(item.title);
         h.tvBody.setText(item.body.isEmpty() ? "(No preview text)" : item.body);
         h.tvTime.setText(timeFmt.format(new Date(item.timestamp)));
+
+        h.itemView.setOnClickListener(v -> {
+            Context ctx = v.getContext();
+            Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(item.packageName);
+            if (launch != null) {
+                ctx.startActivity(launch);
+            } else {
+                Toast.makeText(ctx, "App not found on device", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
