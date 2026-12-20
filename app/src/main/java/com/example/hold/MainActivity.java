@@ -44,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private final Runnable timerRunnable = new Runnable() {
+
         @Override
         public void run() {
             updateTimerText();
